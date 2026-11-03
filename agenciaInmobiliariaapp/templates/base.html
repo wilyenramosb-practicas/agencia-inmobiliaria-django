@@ -16,7 +16,34 @@
         {% endblock %}
     </main>
 
-    <!-- JS de Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Buscamos directamente por el nombre del campo que genera Django
+        const selectTipo = document.querySelector("[name='tipo_inmueble']"); 
+        
+        // Buscamos los contenedores padres (en form.as_p suelen ser etiquetas <p>)
+        const inputLetra = document.querySelector("[name='letra_depto']");
+        const inputNumero = document.querySelector("[name='numero_depto']");
+
+        const contenedorLetra = inputLetra ? inputLetra.closest('p') : null;
+        const contenedorNumero = inputNumero ? inputNumero.closest('p') : null;
+
+        function controlarVisibilidad() {
+            if (selectTipo && selectTipo.value.toUpperCase() === 'CASA') {
+                if (contenedorLetra) contenedorLetra.style.display = 'none';
+                if (contenedorNumero) contenedorNumero.style.display = 'none';
+            } else {
+                if (contenedorLetra) contenedorLetra.style.display = 'block';
+                if (contenedorNumero) contenedorNumero.style.display = 'block';
+            }
+        }
+
+        if (selectTipo) {
+            selectTipo.addEventListener("change", controlarVisibilidad);
+            controlarVisibilidad(); // Se ejecuta al cargar la página (crear o editar)
+        }
+    });
+</script>
 </body>
 </html>
