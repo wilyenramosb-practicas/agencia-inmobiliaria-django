@@ -4,8 +4,9 @@ from .forms import FormCrear, FormEditar
 
 def crear_arriendo(request):
     if request.method == 'POST':
-        form = FormCrear(request.POST)
+        form = FormCrear(request.POST, request.FILES)
         if form.is_valid():
+            print("ARCHIVOS RECIBIDOS:", request.FILES)
             form.save()
             return redirect('listar_arriendos')  # Usa 'listar_arriendos' igual que en urls.py
     else:
@@ -16,7 +17,7 @@ def editar_arriendo(request, id):
     arriendo = Arriendo.objects.get(id=id)
 
     if request.method == 'POST':
-        form = FormEditar(request.POST, instance=arriendo)
+        form = FormEditar(request.POST, request.FILES, instance=arriendo)
         if form.is_valid():
             form.save()
             return redirect('listar_arriendos')  # Usa 'listar_arriendos' igual que en urls.py

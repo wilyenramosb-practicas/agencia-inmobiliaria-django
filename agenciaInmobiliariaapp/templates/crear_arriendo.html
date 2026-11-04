@@ -6,23 +6,25 @@
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-success text-white py-3">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>Registrar Nuevo Arriendo</h5>
+            <div class="card-header bg-warning text-dark py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2"></i>Editar Arriendo</h5>
             </div>
             <div class="card-body p-4">
-                <form method="POST">
+                <!-- ÚNICO FORMULARIO CON ENCTYPE PARA IMÁGENES -->
+                <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                     {% csrf_token %}
                     
                     <div class="mb-3">
                         {{ form.as_p }}
                     </div>
 
+                    <!-- BOTONES DE ACCIÓN -->
                     <div class="d-flex justify-content-between mt-4">
                         <a href="{% url 'listar_arriendos' %}" class="btn btn-secondary">
                             <i class="bi bi-arrow-left me-1"></i> Cancelar
                         </a>
-                        <button type="submit" class="btn btn-success">
-                            <i class="bi bi-check-circle me-1"></i> Guardar Arriendo
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save me-1"></i> Guardar Cambios
                         </button>
                     </div>
                 </form>

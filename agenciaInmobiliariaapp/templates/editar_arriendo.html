@@ -10,13 +10,15 @@
                 <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2"></i>Editar Arriendo</h5>
             </div>
             <div class="card-body p-4">
-                <form method="POST">
+                <!-- ÚNICO FORMULARIO CON ENCTYPE PARA IMÁGENES -->
+                <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                     {% csrf_token %}
                     
                     <div class="mb-3">
                         {{ form.as_p }}
                     </div>
 
+                    <!-- BOTONES DE ACCIÓN -->
                     <div class="d-flex justify-content-between mt-4">
                         <a href="{% url 'listar_arriendos' %}" class="btn btn-secondary">
                             <i class="bi bi-arrow-left me-1"></i> Cancelar
