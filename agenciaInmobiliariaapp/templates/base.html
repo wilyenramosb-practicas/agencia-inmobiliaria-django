@@ -16,34 +16,36 @@
         {% endblock %}
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        // Buscamos directamente por el nombre del campo que genera Django
-        const selectTipo = document.querySelector("[name='tipo_inmueble']"); 
-        
-        // Buscamos los contenedores padres (en form.as_p suelen ser etiquetas <p>)
-        const inputLetra = document.querySelector("[name='letra_depto']");
-        const inputNumero = document.querySelector("[name='numero_depto']");
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Función principal para mostrar u ocultar campos de departamento
+        function administrarCamposDepto() {
+            const selectTipo = document.querySelector('#id_tipo_inmueble');
+            const seccionDepto = document.querySelector('#seccion-depto');
 
-        const contenedorLetra = inputLetra ? inputLetra.closest('p') : null;
-        const contenedorNumero = inputNumero ? inputNumero.closest('p') : null;
+            if (selectTipo && seccionDepto) {
+                const actualizarVisibilidad = () => {
+                    const textoSeleccionado = selectTipo.options[selectTipo.selectedIndex].text.toLowerCase();
+                    
+                    // Si la opción seleccionada incluye "departamento", se muestra; de lo contrario, se oculta
+                    if (textoSeleccionado.includes('departamento')) {
+                        seccionDepto.style.display = 'flex';
+                    } else {
+                        seccionDepto.style.display = 'none';
+                    }
+                };
 
-        function controlarVisibilidad() {
-            if (selectTipo && selectTipo.value.toUpperCase() === 'CASA') {
-                if (contenedorLetra) contenedorLetra.style.display = 'none';
-                if (contenedorNumero) contenedorNumero.style.display = 'none';
-            } else {
-                if (contenedorLetra) contenedorLetra.style.display = 'block';
-                if (contenedorNumero) contenedorNumero.style.display = 'block';
+                // Evaluación inicial al cargar la página (útil para edición)
+                actualizarVisibilidad();
+
+                // Escuchar el evento de cambio en el selector
+                selectTipo.addEventListener('change', actualizarVisibilidad);
             }
         }
 
-        if (selectTipo) {
-            selectTipo.addEventListener("change", controlarVisibilidad);
-            controlarVisibilidad(); // Se ejecuta al cargar la página (crear o editar)
-        }
+        administrarCamposDepto();
     });
 </script>
+</body>
 </body>
 </html>
