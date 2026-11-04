@@ -11,12 +11,29 @@ class FormCrear(forms.ModelForm):
         ('D', 'Torre D')
     ]
 
+
     letra_depto = forms.ChoiceField(
         choices=OPCIONES_LETRA,
         required=False,
         label="Torre / Letra Adicional",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
+
+        # Ejemplo rápido en forms.py:
+    widgets = {
+            'tipo_inmueble': forms.Select(attrs={'class': 'form-select'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control'}),
+            'numero_depto': forms.TextInput(attrs={'class': 'form-control'}),
+            'letra_depto': forms.Select(attrs={'class': 'form-select'}), # O TextInput si es texto libre
+            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'precio': forms.NumberInput(attrs={'class': 'form-control'}),
+            'gastos_comunes': forms.NumberInput(attrs={'class': 'form-control'}),
+            'banos': forms.NumberInput(attrs={'class': 'form-control'}),
+            'cuartos': forms.NumberInput(attrs={'class': 'form-control'}),
+            'correo_contacto': forms.EmailInput(attrs={'class': 'form-control'}),
+            'imagen': forms.FileInput(attrs={'class': 'form-control'}),
+            'disponible': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
 
     class Meta:
         model = Arriendo

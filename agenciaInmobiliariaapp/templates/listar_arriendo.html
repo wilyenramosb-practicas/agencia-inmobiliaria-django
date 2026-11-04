@@ -1,62 +1,154 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Propiedades Disponibles</h2>
-        <a href="{% url 'crear_arriendo' %}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Nuevo Arriendo
-        </a>
+<div class="container py-5">
+    <!-- Encabezado superior -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 border-bottom pb-3">
+        <div>
+            <h1 class="fw-bold text-dark mb-1">Propiedades en Arriendo</h1>
+            <p class="text-muted mb-0">Explora la selección disponible de inmuebles</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{% url 'crear_arriendo' %}" class="btn btn-success btn-lg rounded-pill px-4 shadow-sm">
+                <i class="bi bi-plus-circle me-2"></i>Publicar Propiedad
+            </a>
+        </div>
     </div>
 
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-        {% for arriendo in arriendos %}
-        <div class="col">
-            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
-                <!-- Imagen de la propiedad -->
-                {% if arriendo.imagen %}
-                    <img src="{{ arriendo.imagen.url }}" class="card-img-top" alt="Inmueble" style="height: 220px; object-fit: cover;">
-                {% else %}
-                    <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="Por defecto" style="height: 220px; object-fit: cover;">
-                {% endif %}
+    <!-- Layout de Dos Columnas -->
+    <div class="row g-4">
+        
+        <!-- Columna Izquierda: Panel Inmobiliario y Elementos Visuales Laterales -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Panel Inmobiliario</h5>
+                <p class="text-muted small mb-3">Gestiona y visualiza el catálogo de arriendos activos en tiempo real.</p>
                 
-                <div class="card-body d-flex flex-column p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge bg-primary text-uppercase px-3 py-2 rounded-pill">{{ arriendo.tipo_inmueble }}</span>
-                        {% if arriendo.disponible %}
-                            <span class="badge bg-success">Disponible</span>
-                        {% else %}
-                            <span class="badge bg-secondary">No disponible</span>
-                        {% endif %}
+                <hr class="text-muted opacity-25">
+
+                <!-- Imagen decorativa lateral para rellenar el espacio en blanco -->
+                <div class="mb-3 position-relative rounded-4 overflow-hidden shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=500&q=80" class="img-fluid w-100" style="height: 140px; object-fit: cover;" alt="Banner lateral">
+                    <div class="position-absolute bottom-0 start-0 w-100 bg-dark bg-opacity-50 text-white p-2 small fw-semibold text-center">
+                        Tu próximo hogar
                     </div>
+                </div>
 
-                    <h5 class="card-title fw-bold text-dark mb-1">{{ arriendo.direccion }}</h5>
-                    {% if arriendo.numero_depto %}
-                        <p class="text-muted small mb-2"><i class="bi bi-building me-1"></i> Depto/Torre: {{ arriendo.numero_depto }}</p>
-                    {% endif %}
-                    
-                    <p class="card-text text-secondary small flex-grow-1">{{ arriendo.descripcion|truncatechars:90 }}</p>
+                <div class="mb-2">
+                    <span class="d-block text-muted small fw-semibold">Estado del Sistema</span>
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-semibold mt-2">
+                        <i class="bi bi-shield-check me-1"></i> Sincronizado
+                    </span>
+                </div>
 
-                    <div class="d-flex justify-content-between text-muted small border-top pt-3 mt-2 mb-3">
-                        <span><i class="bi bi-door-open me-1"></i> {{ arriendo.cuartos }} cuartos</span>
-                        <span><i class="bi bi-droplet me-1"></i> {{ arriendo.banos }} baños</span>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold fs-5 text-success">${{ arriendo.precio|floatformat:0 }}</span>
-                        <div>
-                            <a href="{% url 'editar_arriendo' arriendo.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">Editar</a>
-                            <a href="{% url 'eliminar_arriendo' arriendo.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Eliminar</a>
-                        </div>
+                <div class="mt-3">
+                    <span class="d-block text-muted small fw-semibold mb-2">Consejo Útil</span>
+                    <div class="p-3 bg-light rounded-3 text-secondary small border-start border-primary border-4">
+                        Mantén actualizados los precios y la disponibilidad de los inmuebles.
                     </div>
                 </div>
             </div>
         </div>
-        {% empty %}
-        <div class="col-12 text-center py-5">
-            <p class="text-muted fs-5">No hay arriendos registrados por el momento.</p>
+
+        <!-- Columna Derecha: Grilla de Propiedades -->
+        <div class="col-lg-9">
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for arriendo in arriendos %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        
+                        <!-- Contenedor de la Imagen con Badge Flotante -->
+                        <div class="position-relative">
+                            {% if arriendo.imagen %}
+                                <img src="{{ arriendo.imagen.url }}" class="card-img-top" alt="{{ arriendo.direccion }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="Propiedad por defecto" style="height: 200px; object-fit: cover;">
+                            {% endif %}
+                            
+                            <!-- Badge de Estado -->
+                            <div class="position-absolute top-0 end-0 m-3">
+                                {% if arriendo.disponible %}
+                                    <span class="badge bg-success shadow-sm px-3 py-2 rounded-pill fw-semibold">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Disponible
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary shadow-sm px-3 py-2 rounded-pill fw-semibold">
+                                        En Negociación
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Badge del Tipo de Inmueble -->
+                            <div class="position-absolute bottom-0 start-0 m-3">
+                                <span class="badge bg-dark bg-opacity-75 text-white px-3 py-2 rounded-pill text-uppercase small">
+                                    {{ arriendo.tipo_inmueble }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Cuerpo de la tarjeta -->
+                        <div class="card-body d-flex flex-column p-3">
+                            <h5 class="card-title fw-bold text-dark mb-1 text-truncate">{{ arriendo.direccion }}</h5>
+                            
+                            {% if arriendo.numero_depto %}
+                                <p class="text-muted small mb-2"><i class="bi bi-building me-1"></i> Depto: {{ arriendo.numero_depto }} {% if arriendo.letra_depto %}- {{ arriendo.letra_depto }}{% endif %}</p>
+                            {% else %}
+                                <p class="text-muted small mb-2"><i class="bi bi-house me-1"></i> Casa / Propiedad</p>
+                            {% endif %}
+
+                            <p class="card-text text-secondary small flex-grow-1 mb-3">
+                                {{ arriendo.descripcion|truncatechars:70 }}
+                            </p>
+
+                            <!-- Características -->
+                            <div class="row text-center text-secondary g-2 border-top border-bottom py-2 my-2 bg-light rounded-3">
+                                <div class="col-6 border-end">
+                                    <span class="small fw-semibold"><i class="bi bi-door-open me-1 text-primary"></i>{{ arriendo.cuartos }} Hab.</span>
+                                </div>
+                                <div class="col-6">
+                                    <span class="small fw-semibold"><i class="bi bi-droplet me-1 text-info"></i>{{ arriendo.banos }} Baños</span>
+                                </div>
+                            </div>
+
+                            <!-- Precio y Acciones -->
+                            <div class="d-flex justify-content-between align-items-center mt-2 pt-2">
+                                <div>
+                                    <span class="text-muted d-block small lh-1">Arriendo</span>
+                                    <span class="fw-bolder fs-5 text-success">${{ arriendo.precio|floatformat:0 }}</span>
+                                </div>
+                                <div class="btn-group">
+                                    <a href="{% url 'editar_arriendo' arriendo.id %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 me-1" title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="{% url 'eliminar_arriendo' arriendo.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- Estado vacío centrado ocupando todo el ancho -->
+                <div class="col-12">
+                    <div class="text-center py-5 my-4 px-4 bg-white rounded-4 shadow-sm border border-light-subtle">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle p-4 mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-house-slash fs-1"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark mb-2">No hay propiedades disponibles</h3>
+                        <p class="text-muted mb-4 mx-auto" style="max-width: 400px;">
+                            Actualmente no se encuentran inmuebles registrados en el sistema. Comienza agregando una nueva propiedad al catálogo.
+                        </p>
+                        <a href="{% url 'crear_arriendo' %}" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm fw-semibold">
+                            <i class="bi bi-plus-circle me-2"></i>Registrar Primer Inmueble
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
         </div>
-        {% endfor %}
+
     </div>
 </div>
 {% endblock %}

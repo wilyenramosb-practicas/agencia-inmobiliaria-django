@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from .models import Arriendo
 from .forms import FormCrear, FormEditar
+from django.shortcuts import render, redirect, get_object_or_404
 
 def crear_arriendo(request):
     if request.method == 'POST':
@@ -8,7 +9,7 @@ def crear_arriendo(request):
         if form.is_valid():
             print("ARCHIVOS RECIBIDOS:", request.FILES)
             form.save()
-            return redirect('listar_arriendos')  # Usa 'listar_arriendos' igual que en urls.py
+            return redirect('listar_arriendo')  # Usa 'listar_arriendos' igual que en urls.py
     else:
         form = FormCrear()
     return render(request, 'crear_arriendo.html', {'form': form})
@@ -20,7 +21,7 @@ def editar_arriendo(request, id):
         form = FormEditar(request.POST, request.FILES, instance=arriendo)
         if form.is_valid():
             form.save()
-            return redirect('listar_arriendos')  # Usa 'listar_arriendos' igual que en urls.py
+            return redirect('listar_arriendo')  # Usa 'listar_arriendos' igual que en urls.py
     else:
         form = FormEditar(instance=arriendo)
     return render(request, 'editar_arriendo.html', {'form': form})
@@ -32,11 +33,10 @@ def listar_arriendos(request):
 
 def eliminar_arriendo(request, id):
     # Recupera el objeto exacto desde MySQL
-    arriendo_obj = Arriendo.objects.get(id=id)
-
+    arriendo = get_object_or_404(Arriendo, pk=id)
+    
     if request.method == 'POST':
-        arriendo_obj.delete()
-        return redirect('listar_arriendos')
-
-    # Fíjate en la clave del diccionario: 'arriendo'
-    return render(request, 'eliminar_arriendo.html', {'arriendo': arriendo_obj})
+        arriendo.delete()
+        return redirect('listar_arriendo')
+        
+    return render(request, 'eliminar_arriendo.html', {'arriendo': arriendo})
