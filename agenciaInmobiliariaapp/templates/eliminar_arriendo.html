@@ -7,7 +7,7 @@
             <div class="card border-0 shadow-lg rounded-4 overflow-hidden text-center">
                 
                 <div class="card-body p-4 p-md-5">
-                    <!-- Icono de advertencia en un círculo suave -->
+                    <!-- Icono de advertencia -->
                     <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle p-4 mb-4" style="width: 80px; height: 80px;">
                         <i class="bi bi-exclamation-triangle-fill fs-1"></i>
                     </div>
@@ -18,7 +18,7 @@
                         <strong class="text-dark fs-6">{{ arriendo.direccion }}</strong>
                     </p>
 
-                    <!-- Mini resumen del inmueble a eliminar -->
+                    <!-- Mini resumen del inmueble -->
                     <div class="p-3 bg-light rounded-3 text-start small mb-4 border">
                         <div class="d-flex justify-content-between mb-1">
                             <span class="text-muted">Tipo:</span>
@@ -30,7 +30,8 @@
                         </div>
                     </div>
 
-                    <form method="POST">
+                    <!-- Le ponemos un id al formulario para controlarlo fácil -->
+                    <form id="form-eliminar" method="POST" data-id="{{ arriendo.id }}">
                         {% csrf_token %}
                         <div class="d-grid gap-2 d-md-flex justify-content-md-center">
                             <a href="{% url 'listar_arriendo' %}" class="btn btn-outline-secondary rounded-pill px-4 me-md-2 w-100">
@@ -47,4 +48,49 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+<!-- 🔒 AQUÍ AGREGAS EL SCRIPT PARA CONSUMIR LA API DE ELIMINACIÓN CON TOKEN -->
+{% block extra_js %}
+<script>
+    const formEliminar = document.getElementById('form-eliminar');
+
+    if (formEliminar) {
+        formEliminar.addEventListener('submit', async function(e) {
+            e.preventDefault(); // Detenemos la recarga tradicional
+
+            // Extraemos el ID que guardamos en el atributo data-id del formulario
+            const arriendoId = formEliminar.dataset.id;
+            const token = localStorage.getItem('authToken');
+
+            if (!token) {
+                alert("No hay una sesión activa. Por favor, inicia sesión.");
+                window.location.href = '/login_html/';
+                return;
+            }
+
+            try {
+                // Hacemos la petición DELETE a la API protegida con Token
+                const response = await fetch(`/api/Arriendos/${arriendoId}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Token ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert("¡Propiedad eliminada correctamente!");
+                    window.location.href = '/listar/';
+                } else {
+                    const data = await response.json();
+                    alert("Error al eliminar: " + (data.detail || "No autorizado o token inválido"));
+                }
+            } catch (error) {
+                console.error("Error técnico:", error);
+                alert("Ocurrió un error al conectar con el servidor.");
+            }
+        });
+    }
+</script>
 {% endblock %}
