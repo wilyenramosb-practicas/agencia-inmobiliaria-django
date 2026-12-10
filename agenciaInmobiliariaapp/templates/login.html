@@ -36,7 +36,6 @@
         const mensajeDiv = document.getElementById('mensaje');
 
         try {
-            // Envía los datos por POST a tu API ubicada en /login/
             const response = await fetch('/login/', {
                 method: 'POST',
                 headers: {
@@ -51,16 +50,22 @@
             const data = await response.json();
 
             if (response.ok) {
-                // Guardamos el token en localStorage
-                localStorage.setItem('authToken', data.token);
-                mensajeDiv.innerHTML = `<div class="alert alert-success">${data.mensaje || '¡Bienvenido!'}</div>`;
-                
-                // Redirigimos al listado después de 1 segundo
+                sessionStorage.setItem('access_token', data.access);
+                sessionStorage.setItem('refresh_token', data.refresh);
+                if (data.token_sesion) {
+                    sessionStorage.setItem('token_sesion', data.token_sesion);
+                }
+                if (data.usuario) {
+                    sessionStorage.setItem('usuario', data.usuario);
+                }
+
+                mensajeDiv.innerHTML = `<div class="alert alert-success">¡Bienvenido, ${data.usuario || usuarioInput}!</div>`;
+
                 setTimeout(() => {
-                    window.location.href = '/listar/'; 
+                    window.location.href = '/listar/';
                 }, 1000);
             } else {
-                mensajeDiv.innerHTML = `<div class="alert alert-danger">${data.error || 'Credenciales inválidas'}</div>`;
+                mensajeDiv.innerHTML = `<div class="alert alert-danger">${data.detail || data.error || 'Credenciales inválidas'}</div>`;
             }
         } catch (error) {
             console.error('Error de red:', error);

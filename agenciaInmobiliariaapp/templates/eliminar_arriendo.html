@@ -57,24 +57,22 @@
 
     if (formEliminar) {
         formEliminar.addEventListener('submit', async function(e) {
-            e.preventDefault(); // Detenemos la recarga tradicional
+            e.preventDefault();
 
-            // Extraemos el ID que guardamos en el atributo data-id del formulario
             const arriendoId = formEliminar.dataset.id;
-            const token = localStorage.getItem('authToken');
+            const accessToken = sessionStorage.getItem('access_token');
 
-            if (!token) {
+            if (!accessToken) {
                 alert("No hay una sesión activa. Por favor, inicia sesión.");
                 window.location.href = '/login_html/';
                 return;
             }
 
             try {
-                // Hacemos la petición DELETE a la API protegida con Token
                 const response = await fetch(`/api/Arriendos/${arriendoId}/`, {
                     method: 'DELETE',
                     headers: {
-                        'Authorization': `Token ${token}`,
+                        'Authorization': `Bearer ${accessToken}`,
                         'Content-Type': 'application/json'
                     }
                 });

@@ -37,8 +37,11 @@
                 if (window.location.pathname === '/login_html/') {
                     authBtn.style.display = 'none';
                 } else {
-                    const token = localStorage.getItem('authToken');
-                    if (token) {
+                    const accessToken = sessionStorage.getItem('access_token');
+                    const refreshToken = sessionStorage.getItem('refresh_token');
+                    const tokenSesion = sessionStorage.getItem('token_sesion');
+
+                    if (accessToken) {
                         authBtn.textContent = 'Cerrar Sesión';
                         authBtn.href = '#';
                         authBtn.classList.remove('btn-outline-light');
@@ -51,13 +54,20 @@
                                     method: 'POST',
                                     headers: {
                                         'Content-Type': 'application/json',
-                                        'Authorization': `Token ${token}`
-                                    }
+                                        'Authorization': `Bearer ${accessToken}`
+                                    },
+                                    body: JSON.stringify({
+                                        refresh: refreshToken,
+                                        token_sesion: tokenSesion
+                                    })
                                 });
                             } catch (error) {
                                 console.error('Error al cerrar sesión:', error);
                             } finally {
-                                localStorage.removeItem('authToken');
+                                sessionStorage.removeItem('access_token');
+                                sessionStorage.removeItem('refresh_token');
+                                sessionStorage.removeItem('token_sesion');
+                                sessionStorage.removeItem('usuario');
                                 window.location.href = '/login_html/';
                             }
                         });
@@ -99,12 +109,19 @@
                 const arriendoId = formArriendo.dataset.id;
                 const url = arriendoId ? `/api/Arriendos/${arriendoId}/` : '/api/Arriendos/';
                 const metodo = arriendoId ? 'PUT' : 'POST';
+                const accessToken = sessionStorage.getItem('access_token');
+
+                if (!accessToken) {
+                    alert("Tu sesión no tiene token JWT activo. Inicia sesión nuevamente.");
+                    window.location.href = '/login_html/';
+                    return;
+                }
 
                 try {
                     const response = await fetch(url, {
                         method: metodo,
                         headers: {
-                            'Authorization': 'Token ' + localStorage.getItem('authToken')
+                            'Authorization': `Bearer ${accessToken}`
                         },
                         body: formData
                     });
@@ -119,7 +136,6 @@
                         let mensajeError = "Ocurrió un error al procesar la solicitud.";
 
                         if (data) {
-                            // Extraemos de forma universal cualquier estructura de error de Django REST Framework (sea string, array o dict)
                             const keys = Object.keys(data);
                             if (keys.length > 0) {
                                 const primerValor = data[keys[0]];
@@ -134,7 +150,6 @@
                                     }
                                 }
                             }
-                            // Si por alguna razón viene un campo 'detail' o 'error' explícito
                             if (data.detail) mensajeError = data.detail;
                             if (data.error) mensajeError = data.error;
                         }
